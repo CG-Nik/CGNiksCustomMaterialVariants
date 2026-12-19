@@ -102,6 +102,35 @@ namespace CGNiksCustomMaterialVariants
             return libMaterial;
         }
 
+        private static LibMaterial AddWood(string name, int hash, PhysicalMaterial basePhysicalMaterial, Vector4 color)
+        {
+            LibMaterial libMaterial = new LibMaterial(name, hash, basePhysicalMaterial);
+
+            LibMaterial.NewMaterials.Add(libMaterial);
+
+            Material material_A_LOD0 = UnityEngine.Object.Instantiate(libMaterial.physicalMaterial.GetMaterial(PhysicalMaterialChannel.A));
+            Material material_A_LOD1 = UnityEngine.Object.Instantiate(libMaterial.physicalMaterial.GetNonDeformingMaterial(PhysicalMaterialChannel.A).Material);
+            Material material_B = UnityEngine.Object.Instantiate(libMaterial.physicalMaterial.GetMaterial(PhysicalMaterialChannel.B));
+            Material material_C = UnityEngine.Object.Instantiate(libMaterial.physicalMaterial.GetMaterial(PhysicalMaterialChannel.C));
+            Material material_D = UnityEngine.Object.Instantiate(libMaterial.physicalMaterial.GetMaterial(PhysicalMaterialChannel.D));
+
+            material_A_LOD0.name = name + " LOD0";
+            material_A_LOD1.name = name + " LOD1";
+            material_B.name = name + " Charred";
+            material_C.name = name + " Burnt";
+            material_D.name = name + " Ashen";
+
+            material_A_LOD0.SetVector("_Color", color);
+            material_A_LOD1.SetVector("_Color", color);
+            material_B.SetVector("_Color", color);
+            material_C.SetVector("_Color", color);
+            material_D.SetVector("_Color", color);
+
+            libMaterial.ReplaceAllMaterials([material_A_LOD0, material_A_LOD1], material_B, material_C, material_D);
+
+            return libMaterial;
+        }
+
         public static void SetupMaterial()
         {
             AddLeather(
@@ -466,31 +495,7 @@ namespace CGNiksCustomMaterialVariants
                 false
             );
 
-            AddCanvas(
-                "Light Gray Canvas",
-                61791,
-                new MaterialConfig() { WeightMultiplier = 0.95f, NailHealthMultiplier = 0.9f, MaxCraftingDamageMultiplier = 1.1f },
-                new Vector4(0.53f, 0.53f, 0.53f, 1f),
-                new Vector4(0.6f, 0.6f, 0.6f, 1f),
-                new Vector4(0.565f, 0.565f, 0.565f, 1f),
-                new Vector4(0.6f, 0.6f, 0.6f, 1f),
-                true,
-                0.5f,
-                0.5f,
-                new AttributeCurveRange[]
-                {
-                    new AttributeCurveRange(
-                        (BiomeAttribute)Resources.FindObjectsOfTypeAll(typeof(BiomeAttribute)).Where(attribute => attribute.name == "_Depth").First(),
-                        new AnimationCurve(new Keyframe[]
-                        {
-                            new Keyframe(0f, 0f),
-                            new Keyframe(1f, 1f)
-                        }),
-                        0f,
-                        20f
-                    )
-                }
-            );
+            // 61791 was Light Gray Canvas, which is now removed
 
             AddCanvas(
                 "Dark Gray Canvas",
@@ -668,29 +673,7 @@ namespace CGNiksCustomMaterialVariants
                 }
             );
 
-            AddRope(
-                "Light Gray Rope",
-                35212,
-                new MaterialConfig() { },
-                new Vector4(0.4f, 0.4f, 0.4f, 1f),
-                new Vector4(0.6f, 0.6f, 0.6f, 1f),
-                true,
-                0.4f,
-                0.4f,
-                new AttributeCurveRange[]
-                {
-                    new AttributeCurveRange(
-                        (BiomeAttribute)Resources.FindObjectsOfTypeAll(typeof(BiomeAttribute)).Where(attribute => attribute.name == "_Depth").First(),
-                        new AnimationCurve(new Keyframe[]
-                        {
-                            new Keyframe(0f, 0f),
-                            new Keyframe(1f, 1f)
-                        }),
-                        0f,
-                        10f
-                    )
-                }
-            );
+            // 35212 was Light Gray Rope, which is now removed
 
             AddRope(
                 "Dark Gray Rope",
@@ -805,6 +788,81 @@ namespace CGNiksCustomMaterialVariants
                 new Vector4(0.14f, 0.25f, 0.375f, 1f),
                 false
             );
+
+            List<PhysicalMaterial> vanillaWoods = [
+                PhysicalMaterial.Get(24722u),
+                PhysicalMaterial.Get(37260u),
+                PhysicalMaterial.Get(15500u),
+                PhysicalMaterial.Get(19966u),
+                PhysicalMaterial.Get(10962u)
+            ];
+
+            List<string> vanillaWoodNames = [
+                "Oak",
+                "Birch",
+                "Walnut",
+                "Ash",
+                "Redwood"
+            ];
+
+            for (int i = 0; i < 5; i++)
+            {
+                AddWood(
+                    "Red " + vanillaWoodNames[i],
+                    93100 + i,
+                    vanillaWoods[i],
+                    new Vector4(1f, 0f, 0f, 1f)
+                );
+
+                AddWood(
+                    "Orange " + vanillaWoodNames[i],
+                    93200 + i,
+                    vanillaWoods[i],
+                    new Vector4(1f, 0.5f, 0f, 1f)
+                );
+
+                AddWood(
+                    "Yellow " + vanillaWoodNames[i],
+                    93300 + i,
+                    vanillaWoods[i],
+                    new Vector4(1f, 1f, 0f, 1f)
+                );
+
+                AddWood(
+                    "Green " + vanillaWoodNames[i],
+                    93400 + i,
+                    vanillaWoods[i],
+                    new Vector4(0f, 1f, 0f, 1f)
+                );
+
+                AddWood(
+                    "Blue " + vanillaWoodNames[i],
+                    93500 + i,
+                    vanillaWoods[i],
+                    new Vector4(0f, 0f, 1f, 1f)
+                );
+
+                AddWood(
+                    "Purple " + vanillaWoodNames[i],
+                    93600 + i,
+                    vanillaWoods[i],
+                    new Vector4(0.5f, 0f, 0.5f, 1f)
+                );
+
+                AddWood(
+                    "Black " + vanillaWoodNames[i],
+                    93700 + i,
+                    vanillaWoods[i],
+                    new Vector4(0.2f, 0.2f, 0.2f, 1f)
+                );
+
+                AddWood(
+                    "Pink " + vanillaWoodNames[i],
+                    93800 + i,
+                    vanillaWoods[i],
+                    Color.HSVToRGB(312f / 360f, 0.915f, 0.87f)
+                );
+            }
 
             List<Distribution.Item> items = (List<Distribution.Item>)MaterialDistributionAPI.Core.crystalWyrmMaterialDistribution.GetType().GetField("items", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(MaterialDistributionAPI.Core.crystalWyrmMaterialDistribution);
 
@@ -990,6 +1048,137 @@ namespace CGNiksCustomMaterialVariants
                 0.15f,
                 0.15f
             );
+
+            List<PhysicalMaterial> vanillaWoods = [
+                PhysicalMaterial.Get(24722u),
+                PhysicalMaterial.Get(37260u),
+                PhysicalMaterial.Get(15500u),
+                PhysicalMaterial.Get(19966u),
+                PhysicalMaterial.Get(10962u)
+            ];
+
+            List<string> vanillaWoodNames = [
+                "Oak",
+                "Birch",
+                "Walnut",
+                "Ash",
+                "Redwood"
+            ];
+
+            for (int i = 0; i < 5; i++)
+            {
+                DyeRecipe.Create(
+                    "Red " + vanillaWoodNames[i] + " Recipe",
+                    94100 + i,
+                    DyeingAPI.Core.woodPrefabHashes,
+                    [vanillaWoods[i].Hash],
+                    false,
+                    [],
+                    (uint)(93100 + i),
+                    [new Color(1f, 0f, 0f)],
+                    15,
+                    0.15f,
+                    0.15f
+                );
+
+                DyeRecipe.Create(
+                    "Orange " + vanillaWoodNames[i] + " Recipe",
+                    94200 + i,
+                    DyeingAPI.Core.woodPrefabHashes,
+                    [vanillaWoods[i].Hash],
+                    false,
+                    [],
+                    (uint)(93200 + i),
+                    [new Color(1f, 0.5f, 0f)],
+                    15,
+                    0.15f,
+                    0.15f
+                );
+
+                DyeRecipe.Create(
+                    "Yellow " + vanillaWoodNames[i] + " Recipe",
+                    94300 + i,
+                    DyeingAPI.Core.woodPrefabHashes,
+                    [vanillaWoods[i].Hash],
+                    false,
+                    [],
+                    (uint)(93300 + i),
+                    [new Color(1f, 1f, 0f)],
+                    15,
+                    0.15f,
+                    0.15f
+                );
+
+                DyeRecipe.Create(
+                    "Green " + vanillaWoodNames[i] + " Recipe",
+                    94400 + i,
+                    DyeingAPI.Core.woodPrefabHashes,
+                    [vanillaWoods[i].Hash],
+                    false,
+                    [],
+                    (uint)(93400 + i),
+                    [new Color(0f, 1f, 0f)],
+                    15,
+                    0.15f,
+                    0.15f
+                );
+
+                DyeRecipe.Create(
+                    "Blue " + vanillaWoodNames[i] + " Recipe",
+                    94500 + i,
+                    DyeingAPI.Core.woodPrefabHashes,
+                    [vanillaWoods[i].Hash],
+                    false,
+                    [1180u],
+                    (uint)(93500 + i),
+                    [new Color(0f, 0f, 1f)],
+                    15,
+                    0.15f,
+                    0.15f
+                );
+
+                DyeRecipe.Create(
+                    "Purple " + vanillaWoodNames[i] + " Recipe",
+                    94600 + i,
+                    DyeingAPI.Core.woodPrefabHashes,
+                    [vanillaWoods[i].Hash],
+                    false,
+                    [],
+                    (uint)(93600 + i),
+                    [new Color(0.5f, 0f, 0.5f)],
+                    15,
+                    0.15f,
+                    0.15f
+                );
+
+                DyeRecipe.Create(
+                    "Black " + vanillaWoodNames[i] + " Recipe",
+                    94700 + i,
+                    DyeingAPI.Core.woodPrefabHashes,
+                    [vanillaWoods[i].Hash],
+                    false,
+                    [],
+                    (uint)(93700 + i),
+                    [new Color(0.2f, 0.2f, 0.2f)],
+                    15,
+                    0.15f,
+                    0.2f
+                );
+
+                DyeRecipe.Create(
+                    "Pink " + vanillaWoodNames[i] + " Recipe",
+                    94800 + i,
+                    DyeingAPI.Core.woodPrefabHashes,
+                    [vanillaWoods[i].Hash],
+                    false,
+                    [27100u],
+                    (uint)(93800 + i),
+                    [Color.HSVToRGB(312f / 360f, 0.915f, 0.87f)],
+                    15,
+                    0.15f,
+                    0.15f
+                );
+            }
         }
     }
 }
